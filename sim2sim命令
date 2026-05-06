@@ -1,0 +1,53 @@
+conda activate sim2sim2real
+
+rm -r build
+rm -r log
+rm -r install
+source /opt/ros/humble/setup.bash && colcon build --cmake-clean-cache --packages-up-to locomotion_bringup gazebo_bridge webots_bridge robot_inertia_calculator template_ros2_controller tita_controller joy_controller keyboard_controller
+
+source /opt/ros/humble/setup.bash && source install/setup.bash && ros2 launch locomotion_bringup sim_bringup.launch.py
+
+source /opt/ros/humble/setup.bash && source install/setup.bash && ros2 launch locomotion_bringup sim_bringup.launch.py sim_env:=webots
+
+source /opt/ros/humble/setup.bash && source install/setup.bash && ros2 launch locomotion_bringup sim_bringup.launch.py sim_env:=gazebo
+
+
+source /opt/ros/humble/setup.bash && source install/setup.bash && ros2 run keyboard_controller keyboard_controller_node --ros-args -r __ns:=/tita
+
+source /opt/ros/humble/setup.bash && source install/setup.bash && rqt
+    //给关节打上pid补丁
+    l_side.T_hip -= pi2pi(l_side.phi0_self - M_PI / 2) * 100;
+    r_side.T_hip -= pi2pi(r_side.phi0_self - M_PI / 2) * 100;
+
+/tita/joint_states/effort[0] //左髋
+/tita/joint_states/effort[3] //左大腿
+/tita/joint_states/effort[4] //左小腿
+/tita/joint_states/effort[1] //左轮子
+
+/tita/joint_states/effort[2] //右髋
+/tita/joint_states/effort[5] //右大腿
+/tita/joint_states/effort[6] //右小腿
+/tita/joint_states/effort[7] //右轮子1
+
+
+/tita/tita_controller/lqrvmc_debug/data[0] //l_side.jump_state
+/tita/tita_controller/lqrvmc_debug/data[1] //l_side.height
+/tita/tita_controller/lqrvmc_debug/data[2] //l_side.normal_force
+
+/tita/tita_controller/lqrvmc_debug/data[3] //r_side.jump_state
+/tita/tita_controller/lqrvmc_debug/data[4] //r_side.height
+/tita/tita_controller/lqrvmc_debug/data[5] //r_side.normal_force
+
+typedef enum 
+{
+    JUMP_READY = 0,    // 跳跃准备0
+    JUMP_START,         // 跳跃开始1
+    RESET_LEG,          // 复位腿2
+    EXTRACT_LEG,        // 提取腿3
+    RETRACT_LEG,        // 撤回腿4
+    LAND,               // 着陆5
+    JUMP_NONE,
+} Jump_State_e;
+
+
+

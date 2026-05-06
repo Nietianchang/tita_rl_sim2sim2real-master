@@ -1,0 +1,53 @@
+#拷贝文件进入机器
+scp -r 你的路径/tita_ros2/src robot@192.168.42.1:~/tita_ros2/
+scp -r 你的路径/tita_ros2/src robot@192.168.42.1:~/tita1_ros2/
+scp -r /home/bj/tita_rl_sim2sim2real-master/src robot@192.168.42.1:~/tita1_ros2/
+scp -r /home/bj/tita_rl_sim2sim2real-master/src robot@192.168.43.153:~/tita1_ros2/
+scp -r /home/bj/tita_rl_sim2sim2real-master/src robot@192.168.3.122:~/tita1_ros2/
+scp -r /home/bj/tita_rl_sim2sim2real-master/src robot@192.168.3.122:~/tita2_ros2/
+scp -r /home/bj/tita_rl_sim2sim2real-master/src robot@192.168.3.122:~/tita3_ros2/
+scp -r /home/bj/tita_rl_sim2sim2real-master/src robot@192.168.3.122:~/titabj_ros2/
+scp test.onnx robot@192.168.3.122:~/tita2_ros2/
+scp test.onnx robot@192.168.3.122:~/tita3_ros2/
+scp test.onnx robot@192.168.3.122:~/titabj_ros2/
+/usr/src/tensorrt/bin/trtexec --onnx=test.onnx --saveEngine=model_gn.engine
+
+joy controllor 修改
+tita controllor 修改
+
+#连接机器：
+ssh robot@192.168.42.1
+ssh robot@192.168.43.153
+ssh robot@192.168.3.122
+#密码：
+apollo
+
+#关掉自启的ros2
+systemctl stop tita-bringup.service
+
+cd ~/tita1_ros2/
+cd ~/tita2_ros2/
+cd ~/tita3_ros2/
+cd ~/titabj_ros2/
+cd ~/tita1_ros2/src/tita_rl_locomotion/tita_controllers/tita_controller/src/fsm
+
+source /opt/ros/humble/setup.bash
+
+#编译
+colcon build --cmake-clean-cache --packages-up-to locomotion_bringup robot_inertia_calculator template_ros2_controller tita_controller joy_controller keyboard_controller hw_broadcaster
+
+source ~/tita1_ros2/install/setup.bash 
+source ~/tita2_ros2/install/setup.bash 
+source ~/tita3_ros2/install/setup.bash 
+source ~/titabj_ros2/install/setup.bash 
+
+#连接遥控器
+crsf-app -bind
+
+#分别运行
+nohup ros2 launch locomotion_bringup hw_bringup.launch.py ctrl_mode:=wbc &
+nohup ros2 launch joy_controller joy_controller.launch.py &
+
+
+sudo scp -r robot@192.168.42.1:~tita1_ros2/rosbag2_2025_06_11-01_37_18 ~
+
